@@ -8,7 +8,8 @@ Better Songsterr is a dependency-free Chrome Manifest V3 extension that improves
 
 - `extension/manifest.json` declares permissions, icons, the popup, and content scripts.
 - `extension/settings.js` defines shared storage keys, defaults, and the settings loader. It is loaded before both content and popup scripts.
-- `extension/content.js` injects blocking CSS and watches for the YouTube popup on Songsterr pages.
+- `extension/content.js` injects blocking CSS and publishes the YouTube Blocker state on the document root for the page-world script.
+- `extension/page.js` runs in the page's `MAIN` world, invokes the site's own continue handler with a trusted-like event, and closes the YouTube popup so playback state and the playback cursor stay intact.
 - `extension/popup.html`, `extension/popup.css`, and `extension/popup.js` implement the feature toggle popup.
 - `extension/icons/` contains the extension icons.
 - `.github/workflows/build-extension.yml` validates sources and packages the extension zip.
@@ -20,6 +21,7 @@ Run these checks from the repository root before finishing any change:
 ```powershell
 node --check extension/settings.js
 node --check extension/content.js
+node --check extension/page.js
 node --check extension/popup.js
 node -e "JSON.parse(require('fs').readFileSync('extension/manifest.json', 'utf8'))"
 ```
@@ -28,8 +30,9 @@ Manual verification:
 
 1. Open `chrome://extensions`, enable Developer mode, choose **Load unpacked**, and select the `extension` directory.
 2. Open a tab page on `songsterr.com` and confirm the bottom banner is hidden.
-3. Open the extension popup and toggle each feature off and on. Changes must apply without reloading the Songsterr page.
-4. Reload the extension after changing `manifest.json`; content script changes also require reloading the Songsterr tab.
+3. Play a song with original audio until the sync-pauses dialog appears. Confirm the dialog closes and the playback cursor remains visible while playing.
+4. Open the extension popup and toggle each feature off and on. Changes must apply without reloading the Songsterr page.
+5. Reload the extension after changing `manifest.json`; content script changes also require reloading the Songsterr tab.
 
 ## Conventions
 
@@ -40,6 +43,7 @@ Manual verification:
 - Do not write code comments. Make code self-documenting.
 - Avoid unnecessary blank lines.
 - Keep storage keys and defaults centralized in `extension/settings.js`.
-- Keep third-party Songsterr selectors centralized in the `SELECTORS` object in `extension/content.js`.
-- Preserve the live settings flow: popup writes to `chrome.storage.local`, content script listens to `chrome.storage.onChanged`.
+- Keep third-party Songsterr selectors centralized in the `SELECTORS` objects in `extension/content.js` and `extension/page.js`.
+- Preserve the live settings flow: popup writes to `chrome.storage.local`, content script listens to `chrome.storage.onChanged`, and the content script publishes YouTube Blocker state through `data-better-songsterr-yt-blocker` for the page-world script.
+- Do not replace the trusted-like handler invocation in `extension/page.js` with a plain `element.click()`. Songsterr ignores untrusted clicks, leaves the modal layer open, and hides the playback cursor.
 - Do not commit generated zip artifacts.

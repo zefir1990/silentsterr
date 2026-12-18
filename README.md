@@ -5,7 +5,7 @@ A dependency-free Chrome Manifest V3 extension with small improvements for the [
 ## Features
 
 - **Banner Blocker** hides the banner advertisement at the bottom of the page.
-- **YouTube Blocker** hides the "continue with sync pauses" popup and blur overlays, and clicks the continue link automatically.
+- **YouTube Blocker** hides the "continue with sync pauses" popup and blur overlays, then closes the site dialog through its own handler so playback and the playback cursor keep working.
 - **Live feature toggles** in the extension popup. Settings are stored in `chrome.storage.local` and apply immediately without reloading the page.
 - **Default enabled**: both features start enabled on a fresh install.
 
@@ -32,7 +32,8 @@ Click the Better Songsterr icon in the Chrome toolbar to open the popup. Toggle 
 extension/
   manifest.json                        Chrome Manifest V3 definition
   settings.js                          Shared storage keys, defaults, and loader
-  content.js                           CSS injection and popup auto-dismissal
+  content.js                           CSS injection and settings bridge
+  page.js                              Page-world popup dismissal handler
   popup.html                           Extension popup markup
   popup.css                            Extension popup styles
   popup.js                             Popup settings binding
@@ -47,6 +48,7 @@ The project has no build step or runtime dependencies. Validate sources with Nod
 ```powershell
 node --check extension/settings.js
 node --check extension/content.js
+node --check extension/page.js
 node --check extension/popup.js
 node -e "JSON.parse(require('fs').readFileSync('extension/manifest.json', 'utf8'))"
 ```
@@ -57,7 +59,8 @@ The GitHub Actions workflow runs these checks and uploads a packaged `better-son
 
 - This Chrome version uses `chrome.storage` instead of Firefox's `browser.storage` and omits Firefox-only manifest settings.
 - Songsterr class names and DOM structure can change over time. Selectors live in `extension/content.js` and may need updating if the site changes.
-- Requires Chrome 102 or newer for promise-based `chrome.storage` APIs.
+- Requires Chrome 111 or newer for `MAIN` world content scripts.
+- The page-world script calls Songsterr's own continue handler with a trusted-like event, because Songsterr ignores untrusted clicks and otherwise leaves the modal open with the playback cursor hidden.
 
 ## Credits and License
 

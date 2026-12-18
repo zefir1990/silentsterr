@@ -18,6 +18,7 @@ jobs:
         run: |
           node --check extension/settings.js
           node --check extension/content.js
+          node --check extension/page.js
           node --check extension/popup.js
           node -e "JSON.parse(require('fs').readFileSync('extension/manifest.json', 'utf8'))"
       - name: Package extension

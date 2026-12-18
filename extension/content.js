@@ -1,13 +1,11 @@
 const { DEFAULT_SETTINGS, STORAGE_KEYS, loadSettings } = globalThis.BetterSongsterrSettings;
 const STYLE_ELEMENT_ID = "better-songsterr-blocker-styles";
+const YT_BLOCKER_ATTRIBUTE = "data-better-songsterr-yt-blocker";
 const SELECTORS = Object.freeze({
   banner: "#showroom",
-  popupContinueLink: "._2e9mvq_popup.w_eHuW_popupRedesign .w_eHuW_continueLink a",
   youtubePopupElements:
     ".PdDsXq_controlsBlocker, .w_eHuW_modal.w_eHuW_modalRedesign, .idrtTa_controlsBlurOverlay, ._6jiALa_tabBlurOverlay, .w_eHuW_modal"
 });
-let currentSettings = { ...DEFAULT_SETTINGS };
-let popupCheckScheduled = false;
 const buildStyles = (settings) => {
   const rules = [];
   if (settings[STORAGE_KEYS.ytBlocker]) {
@@ -32,44 +30,18 @@ const applyBlockingStyles = (settings) => {
   }
   styleElement.textContent = styleText;
 };
-const clickPopupContinueLink = () => {
-  if (!currentSettings[STORAGE_KEYS.ytBlocker]) {
-    return;
-  }
-  document.querySelector(SELECTORS.popupContinueLink)?.click();
-};
-const schedulePopupCheck = () => {
-  if (popupCheckScheduled) {
-    return;
-  }
-  popupCheckScheduled = true;
-  requestAnimationFrame(() => {
-    popupCheckScheduled = false;
-    clickPopupContinueLink();
-  });
+const publishSettings = (settings) => {
+  document.documentElement.setAttribute(
+    YT_BLOCKER_ATTRIBUTE,
+    String(settings[STORAGE_KEYS.ytBlocker])
+  );
 };
 const applySettings = (settings) => {
-  currentSettings = settings;
   applyBlockingStyles(settings);
-  clickPopupContinueLink();
-};
-const watchForPopupChanges = () => {
-  const observer = new MutationObserver(() => {
-    if (!currentSettings[STORAGE_KEYS.ytBlocker]) {
-      return;
-    }
-    schedulePopupCheck();
-  });
-  observer.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ["class", "style"],
-    childList: true,
-    subtree: true
-  });
+  publishSettings(settings);
 };
 const start = async () => {
   applySettings(await loadSettings());
-  watchForPopupChanges();
   chrome.storage.onChanged.addListener((changes, areaName) => {
     if (areaName !== "local") {
       return;
