@@ -1,11 +1,19 @@
-const { DEFAULT_SETTINGS, STORAGE_KEYS, loadSettings } = globalThis.BetterSongsterrSettings;
+const {
+  DEFAULT_SETTINGS,
+  STORAGE_KEYS,
+  incrementHiddenCount,
+  loadSettings
+} = globalThis.BetterSongsterrSettings;
 const STYLE_ELEMENT_ID = "better-songsterr-blocker-styles";
 const YT_BLOCKER_ATTRIBUTE = "data-better-songsterr-yt-blocker";
+const BANNER_COUNTED_ATTRIBUTE = "data-better-songsterr-counted";
+const POPUP_HIDDEN_EVENT = "better-songsterr:popup-hidden";
 const SELECTORS = Object.freeze({
   banner: "#showroom",
   youtubePopupElements:
     ".PdDsXq_controlsBlocker, .w_eHuW_modal.w_eHuW_modalRedesign, .idrtTa_controlsBlurOverlay, ._6jiALa_tabBlurOverlay, .w_eHuW_modal"
 });
+let currentSettings = { ...DEFAULT_SETTINGS };
 const buildStyles = (settings) => {
   const rules = [];
   if (settings[STORAGE_KEYS.ytBlocker]) {
@@ -36,12 +44,44 @@ const publishSettings = (settings) => {
     String(settings[STORAGE_KEYS.ytBlocker])
   );
 };
+const countHiddenBanner = (settings) => {
+  const banner = document.querySelector(SELECTORS.banner);
+  if (!banner) {
+    return;
+  }
+  if (!settings[STORAGE_KEYS.bannerBlocker]) {
+    banner.removeAttribute(BANNER_COUNTED_ATTRIBUTE);
+    return;
+  }
+  if (banner.hasAttribute(BANNER_COUNTED_ATTRIBUTE)) {
+    return;
+  }
+  banner.setAttribute(BANNER_COUNTED_ATTRIBUTE, "true");
+  incrementHiddenCount();
+};
 const applySettings = (settings) => {
+  currentSettings = settings;
   applyBlockingStyles(settings);
   publishSettings(settings);
+  countHiddenBanner(settings);
+};
+const watchForBanners = () => {
+  const observer = new MutationObserver(() => {
+    countHiddenBanner(currentSettings);
+  });
+  observer.observe(document.documentElement, {
+    childList: true,
+    subtree: true
+  });
 };
 const start = async () => {
   applySettings(await loadSettings());
+  watchForBanners();
+  document.addEventListener(POPUP_HIDDEN_EVENT, () => {
+    if (currentSettings[STORAGE_KEYS.ytBlocker]) {
+      incrementHiddenCount();
+    }
+  });
   chrome.storage.onChanged.addListener((changes, areaName) => {
     if (areaName !== "local") {
       return;

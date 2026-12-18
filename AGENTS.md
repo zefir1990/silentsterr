@@ -2,14 +2,14 @@
 
 ## Project
 
-Better Songsterr is a dependency-free Chrome Manifest V3 extension that improves the Songsterr tab site. It blocks the bottom banner advertisement and automatically dismisses the YouTube sync-pauses popup and its blur overlays. The extension links to https://zefir1990.site in its manifest description and popup UI.
+Better Songsterr is a dependency-free Chrome Manifest V3 extension that improves the Songsterr tab site. It blocks the bottom banner advertisement and automatically dismisses the YouTube sync-pauses popup and its blur overlays, and shows a cumulative counter of hidden ads in the popup UI. The extension links to https://zefir1990.site in its manifest description and popup UI.
 
 ## Structure
 
 - `extension/manifest.json` declares permissions, icons, the popup, and content scripts.
-- `extension/settings.js` defines shared storage keys, defaults, and the settings loader. It is loaded before both content and popup scripts.
-- `extension/content.js` injects blocking CSS and publishes the YouTube Blocker state on the document root for the page-world script.
-- `extension/page.js` runs in the page's `MAIN` world, invokes the site's own continue handler with a trusted-like event, and closes the YouTube popup so playback state and the playback cursor stay intact.
+- `extension/settings.js` defines shared storage keys, defaults, the settings loader, and hidden-ad counter helpers. It is loaded before both content and popup scripts.
+- `extension/content.js` injects blocking CSS, publishes the YouTube Blocker state on the document root for the page-world script, counts hidden banners, and listens for hidden-popup events to update the counter.
+- `extension/page.js` runs in the page's `MAIN` world, invokes the site's own continue handler with a trusted-like event, closes the YouTube popup so playback state and the playback cursor stay intact, and dispatches `better-songsterr:popup-hidden` for the content script.
 - `extension/popup.html`, `extension/popup.css`, and `extension/popup.js` implement the feature toggle popup.
 - `extension/icons/` contains the extension icons.
 - `.github/workflows/build-extension.yml` validates sources and packages the extension zip.
@@ -42,7 +42,9 @@ Manual verification:
 - Use full descriptive names for variables, constants, functions, and classes.
 - Do not write code comments. Make code self-documenting.
 - Avoid unnecessary blank lines.
-- Keep storage keys and defaults centralized in `extension/settings.js`.
+- Keep storage keys, defaults, and hidden-count helpers centralized in `extension/settings.js`.
+- Count each hidden banner DOM element once using `data-better-songsterr-counted`; clear that marker when Banner Blocker is disabled so re-enabling can count the banner again.
+- Keep the page-to-content signal for a dismissed popup as the `better-songsterr:popup-hidden` DOM event.
 - Keep third-party Songsterr selectors centralized in the `SELECTORS` objects in `extension/content.js` and `extension/page.js`.
 - Preserve the live settings flow: popup writes to `chrome.storage.local`, content script listens to `chrome.storage.onChanged`, and the content script publishes YouTube Blocker state through `data-better-songsterr-yt-blocker` for the page-world script.
 - Do not replace the trusted-like handler invocation in `extension/page.js` with a plain `element.click()`. Songsterr ignores untrusted clicks, leaves the modal layer open, and hides the playback cursor.

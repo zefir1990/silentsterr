@@ -9,6 +9,7 @@ By [zefir1990.site](https://zefir1990.site).
 - **Banner Blocker** hides the banner advertisement at the bottom of the page.
 - **YouTube Blocker** hides the "continue with sync pauses" popup and blur overlays, then closes the site dialog through its own handler so playback and the playback cursor keep working.
 - **Live feature toggles** in the extension popup. Settings are stored in `chrome.storage.local` and apply immediately without reloading the page.
+- **Hidden ads counter** in the extension popup. It tracks blocked banner ads and dismissed popups cumulatively in `chrome.storage.local` and updates live.
 - **Default enabled**: both features start enabled on a fresh install.
 
 ## Installation
@@ -25,7 +26,7 @@ To apply changes after editing extension files, click the reload icon for Better
 
 ## Usage
 
-Click the Better Songsterr icon in the Chrome toolbar to open the popup. Toggle **Banner Blocker** or **YouTube Blocker** on or off. Changes take effect on open Songsterr tabs immediately.
+Click the Better Songsterr icon in the Chrome toolbar to open the popup. Toggle **Banner Blocker** or **YouTube Blocker** on or off. Changes take effect on open Songsterr tabs immediately. The popup also shows the total number of hidden ads and dismissed popups; this counter persists in extension storage.
 
 ## Project Structure
 
@@ -33,9 +34,9 @@ Click the Better Songsterr icon in the Chrome toolbar to open the popup. Toggle 
 .github/workflows/build-extension.yml  Validation and packaging workflow
 extension/
   manifest.json                        Chrome Manifest V3 definition
-  settings.js                          Shared storage keys, defaults, and loader
-  content.js                           CSS injection and settings bridge
-  page.js                              Page-world popup dismissal handler
+  settings.js                          Shared storage keys, defaults, loaders, and counter helpers
+  content.js                           CSS injection, settings bridge, and hidden-ad counting
+  page.js                              Page-world popup dismissal and hidden-popup event
   popup.html                           Extension popup markup
   popup.css                            Extension popup styles
   popup.js                             Popup settings binding

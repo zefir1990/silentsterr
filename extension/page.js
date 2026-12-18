@@ -1,8 +1,10 @@
 (() => {
   const YT_BLOCKER_ATTRIBUTE = "data-better-songsterr-yt-blocker";
+  const POPUP_HIDDEN_EVENT = "better-songsterr:popup-hidden";
   const SELECTORS = Object.freeze({
     popupContinueLink: ".w_eHuW_modal .w_eHuW_continueLink a"
   });
+  const handledContinueLinks = new WeakSet();
   let popupCheckScheduled = false;
   const isYtBlockerEnabled = () =>
     document.documentElement.getAttribute(YT_BLOCKER_ATTRIBUTE) === "true";
@@ -46,15 +48,17 @@
       return;
     }
     const continueLink = document.querySelector(SELECTORS.popupContinueLink);
-    if (!continueLink) {
+    if (!continueLink || handledContinueLinks.has(continueLink)) {
       return;
     }
+    handledContinueLinks.add(continueLink);
     const clickHandler = getClickHandler(continueLink);
     if (typeof clickHandler === "function") {
       clickHandler.call(continueLink, createTrustedClickEvent(continueLink));
-      return;
+    } else {
+      continueLink.click();
     }
-    continueLink.click();
+    document.dispatchEvent(new Event(POPUP_HIDDEN_EVENT));
   };
   const schedulePopupCheck = () => {
     if (popupCheckScheduled) {
