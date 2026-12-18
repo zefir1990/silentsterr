@@ -9,7 +9,7 @@ By [zefir1990.site](https://zefir1990.site).
 ## Features
 
 - **Banner Blocker** hides the banner advertisement at the bottom of the page.
-- **YouTube Blocker** hides the "continue with sync pauses" popup and blur overlays, then closes the site dialog through its own handler so playback and the playback cursor keep working.
+- **YouTube Blocker** hides the "continue with sync pauses" popup and blur overlays, then closes the site dialog through its own handler so playback and the playback cursor keep working. If the playhead is still hidden while playback continues, it quickly toggles play/pause to restore the cursor.
 - **Scroll to Cursor** smoothly scrolls the page vertically to keep the active playback cursor centered while playing. It can be toggled independently.
 - **Live feature toggles** in the extension popup. Settings are stored in `chrome.storage.local` and apply immediately without reloading the page.
 - **English and Russian localization** for the popup UI, selected from the Chrome UI language using an abstract strings factory with concrete English and Russian classes.

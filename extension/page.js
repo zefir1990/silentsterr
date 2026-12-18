@@ -2,6 +2,8 @@
   const YT_BLOCKER_ATTRIBUTE = "data-better-songsterr-yt-blocker";
   const SCROLL_TO_CURSOR_ATTRIBUTE = "data-better-songsterr-scroll-to-cursor";
   const POPUP_HIDDEN_EVENT = "better-songsterr:popup-hidden";
+  const CURSOR_RECOVERY_DELAY_MS = 150;
+  const PLAYBACK_TOGGLE_DELAY_MS = 40;
   const SELECTORS = Object.freeze({
     playhead: "#apptab use[href^='#cursor-playhead-']",
     popupContinueLink: ".w_eHuW_modal .w_eHuW_continueLink a"
@@ -48,6 +50,25 @@
     }
     return typeof element.onclick === "function" ? element.onclick : null;
   };
+  const togglePlaybackTwice = () => {
+    const firstPlaybackButton = document.getElementById("control-play");
+    if (!firstPlaybackButton) {
+      return;
+    }
+    firstPlaybackButton.click();
+    window.setTimeout(() => {
+      document.getElementById("control-play")?.click();
+    }, PLAYBACK_TOGGLE_DELAY_MS);
+  };
+  const recoverPlaybackCursor = () => {
+    window.setTimeout(() => {
+      const playbackState = document.getElementById("root")?.getAttribute("data-playing");
+      if (playbackState !== "on" || findActivePlayhead()) {
+        return;
+      }
+      togglePlaybackTwice();
+    }, CURSOR_RECOVERY_DELAY_MS);
+  };
   const closePopup = () => {
     if (!isYtBlockerEnabled()) {
       return;
@@ -64,6 +85,7 @@
       continueLink.click();
     }
     document.dispatchEvent(new Event(POPUP_HIDDEN_EVENT));
+    recoverPlaybackCursor();
   };
   const findActivePlayhead = () => {
     for (const playhead of document.querySelectorAll(SELECTORS.playhead)) {

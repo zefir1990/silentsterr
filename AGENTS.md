@@ -53,4 +53,5 @@ Manual verification:
 - Preserve the live settings flow: popup writes to `chrome.storage.local`, content script listens to `chrome.storage.onChanged`, and the content script publishes YouTube Blocker and scroll state through `data-better-songsterr-yt-blocker` and `data-better-songsterr-scroll-to-cursor` for the page-world script.
 - Vertical cursor scrolling must remain togglable through `scrollToCursor`, only act on the active visible playhead, and avoid fighting an in-progress scroll to the same target.
 - Do not replace the trusted-like handler invocation in `extension/page.js` with a plain `element.click()`. Songsterr ignores untrusted clicks, leaves the modal layer open, and hides the playback cursor.
+- Keep the post-popup cursor recovery in `extension/page.js`: if playback is still on without a visible playhead, toggle the play button twice quickly to restore the cursor.
 - Do not commit generated zip artifacts.
