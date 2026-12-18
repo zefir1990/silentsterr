@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "Better Songsterr",
+  "version": "1.3",
+  "description": "Small improvements to the user experience of Songsterr.",
+  "minimum_chrome_version": "102",
+  "icons": {
+    "48": "icons/48x48.png",
+    "96": "icons/96x96.png"
+  },
+  "action": {
+    "default_title": "Better Songsterr",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "48": "icons/48x48.png",
+      "96": "icons/96x96.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://*.songsterr.com/*"],
+      "js": ["settings.js", "content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "permissions": ["storage"]
+}

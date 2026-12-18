@@ -1,0 +1,30 @@
+name: Build Extension
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate extension sources
+        run: |
+          node --check extension/settings.js
+          node --check extension/content.js
+          node --check extension/popup.js
+          node -e "JSON.parse(require('fs').readFileSync('extension/manifest.json', 'utf8'))"
+      - name: Package extension
+        run: |
+          cd extension
+          zip -r ../better-songsterr-chrome.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: better-songsterr-chrome
+          path: better-songsterr-chrome.zip
