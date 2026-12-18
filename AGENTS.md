@@ -54,5 +54,5 @@ Manual verification:
 - Vertical cursor scrolling must remain togglable through `scrollToCursor`, only act on the active visible playhead, and avoid fighting an in-progress scroll to the same target.
 - Do not replace the trusted-like handler invocation in `extension/page.js` with a plain `element.click()`. Songsterr ignores untrusted clicks, leaves the modal layer open, and hides the playback cursor.
 - Keep the post-popup cursor recovery in `extension/page.js`: if playback is still on without a visible playhead, toggle the play button twice quickly to restore the cursor.
-- Do not use a permanent `WeakSet` on popup links for deduplication; Songsterr can reuse the same link node for later popups. Track the last handled link and reset it whenever the popup is absent or YouTube Blocker is disabled.
+- Do not use a permanent `WeakSet` on popup links for deduplication; Songsterr can reuse the same link node for later popups. Track the last handled link with a short rehandle cooldown and reset it whenever the popup is absent or YouTube Blocker is disabled.
 - Do not commit generated zip artifacts.

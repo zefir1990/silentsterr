@@ -4,11 +4,13 @@
   const POPUP_HIDDEN_EVENT = "better-songsterr:popup-hidden";
   const CURSOR_RECOVERY_DELAY_MS = 150;
   const PLAYBACK_TOGGLE_DELAY_MS = 40;
+  const POPUP_REHANDLE_COOLDOWN_MS = 1000;
   const SELECTORS = Object.freeze({
     playhead: "#apptab use[href^='#cursor-playhead-']",
     popupContinueLink: ".w_eHuW_modal .w_eHuW_continueLink a"
   });
   let handledContinueLink = null;
+  let handledContinueLinkTime = 0;
   let pageUpdateScheduled = false;
   let lastRequestedScrollTop = null;
   const isYtBlockerEnabled = () =>
@@ -72,17 +74,24 @@
   const closePopup = () => {
     if (!isYtBlockerEnabled()) {
       handledContinueLink = null;
+      handledContinueLinkTime = 0;
       return;
     }
     const continueLink = document.querySelector(SELECTORS.popupContinueLink);
     if (!continueLink) {
       handledContinueLink = null;
+      handledContinueLinkTime = 0;
       return;
     }
-    if (continueLink === handledContinueLink) {
+    const currentTime = Date.now();
+    if (
+      continueLink === handledContinueLink &&
+      currentTime - handledContinueLinkTime < POPUP_REHANDLE_COOLDOWN_MS
+    ) {
       return;
     }
     handledContinueLink = continueLink;
+    handledContinueLinkTime = currentTime;
     const clickHandler = getClickHandler(continueLink);
     if (typeof clickHandler === "function") {
       clickHandler.call(continueLink, createTrustedClickEvent(continueLink));
