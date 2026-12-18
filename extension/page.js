@@ -8,7 +8,7 @@
     playhead: "#apptab use[href^='#cursor-playhead-']",
     popupContinueLink: ".w_eHuW_modal .w_eHuW_continueLink a"
   });
-  const handledContinueLinks = new WeakSet();
+  let handledContinueLink = null;
   let pageUpdateScheduled = false;
   let lastRequestedScrollTop = null;
   const isYtBlockerEnabled = () =>
@@ -71,13 +71,18 @@
   };
   const closePopup = () => {
     if (!isYtBlockerEnabled()) {
+      handledContinueLink = null;
       return;
     }
     const continueLink = document.querySelector(SELECTORS.popupContinueLink);
-    if (!continueLink || handledContinueLinks.has(continueLink)) {
+    if (!continueLink) {
+      handledContinueLink = null;
       return;
     }
-    handledContinueLinks.add(continueLink);
+    if (continueLink === handledContinueLink) {
+      return;
+    }
+    handledContinueLink = continueLink;
     const clickHandler = getClickHandler(continueLink);
     if (typeof clickHandler === "function") {
       clickHandler.call(continueLink, createTrustedClickEvent(continueLink));

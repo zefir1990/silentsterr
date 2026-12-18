@@ -69,7 +69,7 @@ The GitHub Actions workflow runs these checks and uploads a packaged `better-son
 - This Chrome version uses `chrome.storage` instead of Firefox's `browser.storage` and omits Firefox-only manifest settings.
 - Songsterr class names and DOM structure can change over time. Selectors live in `extension/content.js` and may need updating if the site changes.
 - Requires Chrome 111 or newer for `MAIN` world content scripts.
-- The page-world script calls Songsterr's own continue handler with a trusted-like event, because Songsterr ignores untrusted clicks and otherwise leaves the modal open with the playback cursor hidden.
+- The page-world script calls Songsterr's own continue handler with a trusted-like event, because Songsterr ignores untrusted clicks and otherwise leaves the modal open with the playback cursor hidden. Repeated popups are handled even when Songsterr reuses the same DOM link node.
 
 ## Credits and License
 
