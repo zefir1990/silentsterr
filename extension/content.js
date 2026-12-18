@@ -6,7 +6,7 @@ const {
 } = globalThis.BetterSongsterrSettings;
 const STYLE_ELEMENT_ID = "better-songsterr-blocker-styles";
 const YT_BLOCKER_ATTRIBUTE = "data-better-songsterr-yt-blocker";
-const BANNER_COUNTED_ATTRIBUTE = "data-better-songsterr-counted";
+const SCROLL_TO_CURSOR_ATTRIBUTE = "data-better-songsterr-scroll-to-cursor";
 const POPUP_HIDDEN_EVENT = "better-songsterr:popup-hidden";
 const SELECTORS = Object.freeze({
   banner: "#showroom",
@@ -14,6 +14,7 @@ const SELECTORS = Object.freeze({
     ".PdDsXq_controlsBlocker, .w_eHuW_modal.w_eHuW_modalRedesign, .idrtTa_controlsBlurOverlay, ._6jiALa_tabBlurOverlay, .w_eHuW_modal"
 });
 let currentSettings = { ...DEFAULT_SETTINGS };
+let trackedHiddenElements = new Set();
 const buildStyles = (settings) => {
   const rules = [];
   if (settings[STORAGE_KEYS.ytBlocker]) {
@@ -43,31 +44,43 @@ const publishSettings = (settings) => {
     YT_BLOCKER_ATTRIBUTE,
     String(settings[STORAGE_KEYS.ytBlocker])
   );
+  document.documentElement.setAttribute(
+    SCROLL_TO_CURSOR_ATTRIBUTE,
+    String(settings[STORAGE_KEYS.scrollToCursor])
+  );
 };
-const countHiddenBanner = (settings) => {
-  const banner = document.querySelector(SELECTORS.banner);
-  if (!banner) {
-    return;
+const collectHiddenElements = (settings) => {
+  const hiddenElements = [];
+  if (settings[STORAGE_KEYS.bannerBlocker]) {
+    hiddenElements.push(...document.querySelectorAll(SELECTORS.banner));
   }
-  if (!settings[STORAGE_KEYS.bannerBlocker]) {
-    banner.removeAttribute(BANNER_COUNTED_ATTRIBUTE);
-    return;
+  if (settings[STORAGE_KEYS.ytBlocker]) {
+    hiddenElements.push(...document.querySelectorAll(SELECTORS.youtubePopupElements));
   }
-  if (banner.hasAttribute(BANNER_COUNTED_ATTRIBUTE)) {
-    return;
+  return hiddenElements;
+};
+const recordNewlyHiddenElements = (settings) => {
+  const currentHiddenElements = new Set(collectHiddenElements(settings));
+  let newHiddenElementCount = 0;
+  for (const element of currentHiddenElements) {
+    if (!trackedHiddenElements.has(element)) {
+      newHiddenElementCount += 1;
+    }
   }
-  banner.setAttribute(BANNER_COUNTED_ATTRIBUTE, "true");
-  incrementHiddenCount();
+  if (newHiddenElementCount > 0) {
+    incrementHiddenCount(newHiddenElementCount);
+  }
+  trackedHiddenElements = currentHiddenElements;
 };
 const applySettings = (settings) => {
   currentSettings = settings;
   applyBlockingStyles(settings);
   publishSettings(settings);
-  countHiddenBanner(settings);
+  recordNewlyHiddenElements(settings);
 };
-const watchForBanners = () => {
+const watchForHiddenElements = () => {
   const observer = new MutationObserver(() => {
-    countHiddenBanner(currentSettings);
+    recordNewlyHiddenElements(currentSettings);
   });
   observer.observe(document.documentElement, {
     childList: true,
@@ -76,7 +89,7 @@ const watchForBanners = () => {
 };
 const start = async () => {
   applySettings(await loadSettings());
-  watchForBanners();
+  watchForHiddenElements();
   document.addEventListener(POPUP_HIDDEN_EVENT, () => {
     if (currentSettings[STORAGE_KEYS.ytBlocker]) {
       incrementHiddenCount();
@@ -87,7 +100,9 @@ const start = async () => {
       return;
     }
     const relevantChangeOccurred =
-      STORAGE_KEYS.ytBlocker in changes || STORAGE_KEYS.bannerBlocker in changes;
+      STORAGE_KEYS.ytBlocker in changes ||
+      STORAGE_KEYS.bannerBlocker in changes ||
+      STORAGE_KEYS.scrollToCursor in changes;
     if (relevantChangeOccurred) {
       loadSettings().then(applySettings);
     }

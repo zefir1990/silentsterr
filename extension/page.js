@@ -1,13 +1,18 @@
 (() => {
   const YT_BLOCKER_ATTRIBUTE = "data-better-songsterr-yt-blocker";
+  const SCROLL_TO_CURSOR_ATTRIBUTE = "data-better-songsterr-scroll-to-cursor";
   const POPUP_HIDDEN_EVENT = "better-songsterr:popup-hidden";
   const SELECTORS = Object.freeze({
+    playhead: "#apptab use[href^='#cursor-playhead-']",
     popupContinueLink: ".w_eHuW_modal .w_eHuW_continueLink a"
   });
   const handledContinueLinks = new WeakSet();
-  let popupCheckScheduled = false;
+  let pageUpdateScheduled = false;
+  let lastRequestedScrollTop = null;
   const isYtBlockerEnabled = () =>
     document.documentElement.getAttribute(YT_BLOCKER_ATTRIBUTE) === "true";
+  const isScrollToCursorEnabled = () =>
+    document.documentElement.getAttribute(SCROLL_TO_CURSOR_ATTRIBUTE) === "true";
   const createTrustedClickEvent = (element) => {
     const clickEvent = new MouseEvent("click", {
       bubbles: true,
@@ -60,27 +65,80 @@
     }
     document.dispatchEvent(new Event(POPUP_HIDDEN_EVENT));
   };
-  const schedulePopupCheck = () => {
-    if (popupCheckScheduled) {
+  const findActivePlayhead = () => {
+    for (const playhead of document.querySelectorAll(SELECTORS.playhead)) {
+      if (playhead.style.visibility === "hidden") {
+        continue;
+      }
+      const playheadRect = playhead.getBoundingClientRect();
+      if (playheadRect.width <= 0 || playheadRect.height <= 0) {
+        continue;
+      }
+      if (getComputedStyle(playhead).visibility === "visible") {
+        return playhead;
+      }
+    }
+    return null;
+  };
+  const scrollToCursorPosition = () => {
+    if (!isScrollToCursorEnabled()) {
+      lastRequestedScrollTop = null;
       return;
     }
-    popupCheckScheduled = true;
+    const activePlayhead = findActivePlayhead();
+    if (!activePlayhead) {
+      lastRequestedScrollTop = null;
+      return;
+    }
+    const playheadRect = activePlayhead.getBoundingClientRect();
+    const cursorVerticalCenter = playheadRect.top + playheadRect.height / 2;
+    const targetScrollTop = window.scrollY + cursorVerticalCenter - window.innerHeight / 2;
+    const maximumScrollTop = Math.max(
+      0,
+      document.documentElement.scrollHeight - window.innerHeight
+    );
+    const clampedScrollTop = Math.min(Math.max(0, targetScrollTop), maximumScrollTop);
+    if (Math.abs(window.scrollY - clampedScrollTop) < 2) {
+      lastRequestedScrollTop = clampedScrollTop;
+      return;
+    }
+    if (
+      lastRequestedScrollTop !== null &&
+      Math.abs(lastRequestedScrollTop - clampedScrollTop) < 2
+    ) {
+      return;
+    }
+    lastRequestedScrollTop = clampedScrollTop;
+    window.scrollTo({ top: clampedScrollTop, behavior: "smooth" });
+  };
+  const schedulePageUpdate = () => {
+    if (pageUpdateScheduled) {
+      return;
+    }
+    pageUpdateScheduled = true;
     requestAnimationFrame(() => {
-      popupCheckScheduled = false;
+      pageUpdateScheduled = false;
       closePopup();
+      scrollToCursorPosition();
     });
   };
   const observer = new MutationObserver(() => {
-    if (!isYtBlockerEnabled()) {
+    if (!isYtBlockerEnabled() && !isScrollToCursorEnabled()) {
       return;
     }
-    schedulePopupCheck();
+    schedulePageUpdate();
   });
   observer.observe(document.documentElement, {
     attributes: true,
-    attributeFilter: ["class", "style", YT_BLOCKER_ATTRIBUTE],
+    attributeFilter: [
+      "class",
+      "style",
+      "transform",
+      YT_BLOCKER_ATTRIBUTE,
+      SCROLL_TO_CURSOR_ATTRIBUTE
+    ],
     childList: true,
     subtree: true
   });
-  schedulePopupCheck();
+  schedulePageUpdate();
 })();

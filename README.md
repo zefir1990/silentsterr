@@ -4,13 +4,17 @@ A dependency-free Chrome Manifest V3 extension with small improvements for the [
 
 By [zefir1990.site](https://zefir1990.site).
 
+![Silentsterr popup](Screenshot.webp)
+
 ## Features
 
 - **Banner Blocker** hides the banner advertisement at the bottom of the page.
 - **YouTube Blocker** hides the "continue with sync pauses" popup and blur overlays, then closes the site dialog through its own handler so playback and the playback cursor keep working.
+- **Scroll to Cursor** smoothly scrolls the page vertically to keep the active playback cursor centered while playing. It can be toggled independently.
 - **Live feature toggles** in the extension popup. Settings are stored in `chrome.storage.local` and apply immediately without reloading the page.
-- **Hidden ads counter** in the extension popup. It tracks blocked banner ads and dismissed popups cumulatively in `chrome.storage.local` and updates live.
-- **Default enabled**: both features start enabled on a fresh install.
+- **English and Russian localization** for the popup UI, selected from the Chrome UI language using an abstract strings factory with concrete English and Russian classes.
+- **Hidden ads counter** in the extension popup. It increments for every hidden banner, every hidden popup or overlay element, and every dismissed popup, persists cumulatively in `chrome.storage.local`, and updates live.
+- **Default enabled**: all features start enabled on a fresh install.
 
 ## Installation
 
@@ -26,7 +30,7 @@ To apply changes after editing extension files, click the reload icon for Better
 
 ## Usage
 
-Click the Better Songsterr icon in the Chrome toolbar to open the popup. Toggle **Banner Blocker** or **YouTube Blocker** on or off. Changes take effect on open Songsterr tabs immediately. The popup also shows the total number of hidden ads and dismissed popups; this counter persists in extension storage.
+Click the Better Songsterr icon in the Chrome toolbar to open the popup. Toggle **Banner Blocker**, **YouTube Blocker**, or **Scroll to Cursor** on or off. Changes take effect on open Songsterr tabs immediately. The popup also shows the total number of hidden ad and popup actions; this counter persists in extension storage.
 
 ## Project Structure
 
@@ -35,8 +39,9 @@ Click the Better Songsterr icon in the Chrome toolbar to open the popup. Toggle 
 extension/
   manifest.json                        Chrome Manifest V3 definition
   settings.js                          Shared storage keys, defaults, loaders, and counter helpers
+  localization.js                      Abstract strings factory and English/Russian implementations
   content.js                           CSS injection, settings bridge, and hidden-ad counting
-  page.js                              Page-world popup dismissal and hidden-popup event
+  page.js                              Page-world popup dismissal, cursor scrolling, and hidden-popup event
   popup.html                           Extension popup markup
   popup.css                            Extension popup styles
   popup.js                             Popup settings binding
@@ -50,6 +55,7 @@ The project has no build step or runtime dependencies. Validate sources with Nod
 
 ```powershell
 node --check extension/settings.js
+node --check extension/localization.js
 node --check extension/content.js
 node --check extension/page.js
 node --check extension/popup.js

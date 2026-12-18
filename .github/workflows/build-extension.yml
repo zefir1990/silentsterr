@@ -17,6 +17,7 @@ jobs:
       - name: Validate extension sources
         run: |
           node --check extension/settings.js
+          node --check extension/localization.js
           node --check extension/content.js
           node --check extension/page.js
           node --check extension/popup.js

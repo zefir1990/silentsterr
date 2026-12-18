@@ -13,16 +13,23 @@
     <h2 id="feature">Feature Toggle</h2>
     <p id="hint">Changes apply immediately</p>
     <div class="setting">
-      <label for="toggleBannerBtn">Banner Blocker</label>
+      <label for="toggleBannerBtn" id="banner-blocker-label">Banner Blocker</label>
       <label class="switch">
         <input type="checkbox" id="toggleBannerBtn" />
         <span class="slider round"></span>
       </label>
     </div>
     <div class="setting">
-      <label for="toggleYTBlockerBtn">YouTube Blocker</label>
+      <label for="toggleYTBlockerBtn" id="youtube-blocker-label">YouTube Blocker</label>
       <label class="switch">
         <input type="checkbox" id="toggleYTBlockerBtn" />
+        <span class="slider round"></span>
+      </label>
+    </div>
+    <div class="setting">
+      <label for="toggleScrollToCursorBtn" id="scroll-to-cursor-label">Scroll to Cursor</label>
+      <label class="switch">
+        <input type="checkbox" id="toggleScrollToCursorBtn" />
         <span class="slider round"></span>
       </label>
     </div>
@@ -30,6 +37,7 @@
       zefir1990.site
     </a>
     <script src="settings.js"></script>
+    <script src="localization.js"></script>
     <script src="popup.js"></script>
   </body>
 </html>

@@ -2,10 +2,12 @@
   const STORAGE_KEYS = Object.freeze({
     bannerBlocker: "bannerBlocker",
     hiddenCount: "hiddenCount",
+    scrollToCursor: "scrollToCursor",
     ytBlocker: "YTBlocker"
   });
   const DEFAULT_SETTINGS = Object.freeze({
     [STORAGE_KEYS.bannerBlocker]: true,
+    [STORAGE_KEYS.scrollToCursor]: true,
     [STORAGE_KEYS.ytBlocker]: true
   });
   const DEFAULT_HIDDEN_COUNT = 0;
@@ -20,6 +22,7 @@
     const storedSettings = await chrome.storage.local.get(DEFAULT_SETTINGS);
     return {
       [STORAGE_KEYS.bannerBlocker]: storedSettings[STORAGE_KEYS.bannerBlocker] !== false,
+      [STORAGE_KEYS.scrollToCursor]: storedSettings[STORAGE_KEYS.scrollToCursor] !== false,
       [STORAGE_KEYS.ytBlocker]: storedSettings[STORAGE_KEYS.ytBlocker] !== false
     };
   };
@@ -29,9 +32,9 @@
     });
     return normalizeHiddenCount(storedValues[STORAGE_KEYS.hiddenCount]);
   };
-  const incrementHiddenCount = () => {
+  const incrementHiddenCount = (amount = 1) => {
     hiddenCountUpdateQueue = hiddenCountUpdateQueue.then(async () => {
-      const nextCount = (await loadHiddenCount()) + 1;
+      const nextCount = (await loadHiddenCount()) + amount;
       await chrome.storage.local.set({ [STORAGE_KEYS.hiddenCount]: nextCount });
       return nextCount;
     });
