@@ -87,3 +87,13 @@ input:checked + .slider:before {
 .slider.round:before {
   border-radius: 50%;
 }
+
+#site-link {
+  color: #60a5fa;
+  font-size: 0.85em;
+  text-decoration: none;
+}
+
+#site-link:hover {
+  text-decoration: underline;
+}

@@ -2,7 +2,7 @@
 
 ## Project
 
-Better Songsterr is a dependency-free Chrome Manifest V3 extension that improves the Songsterr tab site. It blocks the bottom banner advertisement and automatically dismisses the YouTube sync-pauses popup and its blur overlays.
+Better Songsterr is a dependency-free Chrome Manifest V3 extension that improves the Songsterr tab site. It blocks the bottom banner advertisement and automatically dismisses the YouTube sync-pauses popup and its blur overlays. The extension links to https://zefir1990.site in its manifest description and popup UI.
 
 ## Structure
 

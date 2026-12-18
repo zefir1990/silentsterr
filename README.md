@@ -2,6 +2,8 @@
 
 A dependency-free Chrome Manifest V3 extension with small improvements for the [Songsterr](https://www.songsterr.com) website. It is a Chrome port of [Josie5734/better-songsterr](https://github.com/Josie5734/better-songsterr).
 
+By [zefir1990.site](https://zefir1990.site).
+
 ## Features
 
 - **Banner Blocker** hides the banner advertisement at the bottom of the page.
